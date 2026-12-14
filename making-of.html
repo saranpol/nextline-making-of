@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Next Line — making-of and AI workflow</title>
+<style>
+@page { size: A4; margin: 16mm 15mm; }
+body { font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1c2340; }
+h1 { font-size: 21pt; margin: 0 0 2pt; color: #232f7a; }
+h2 { font-size: 13pt; margin: 16pt 0 5pt; color: #232f7a; border-bottom: 1px solid #c9cde6; padding-bottom: 2pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+.sub { color: #555d85; margin-bottom: 10pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9.5pt; }
+td, th { border: 1px solid #c9cde6; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+th { background: #eef0fa; }
+figure { margin: 6pt 0 10pt; break-inside: avoid; }
+figure img { width: 100%; border: 1px solid #c9cde6; display: block; }
+figcaption { font-size: 9pt; color: #444b70; margin-top: 3pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+pre { background: #f4f5fb; border: 1px solid #c9cde6; padding: 6pt 8pt; font: 7.6pt/1.4 Menlo, monospace; white-space: pre-wrap; word-break: break-word; break-inside: avoid; }
+ol, ul { margin: 0 0 7pt 16pt; padding: 0; }
+li { margin-bottom: 3pt; }
+.note { background: #fff7e0; border: 1px solid #e6d59a; padding: 6pt 8pt; font-size: 9.5pt; break-inside: avoid; }
+</style></head><body>
+
+<h1>The Next Line</h1>
+<p class="sub">Original title: ประโยคถัดไป · 9:59 · Thai narration, English subtitles burned in · Thailand, December 2026<br>
+Director: Saran Pol (one-person studio, Bangkok) · saran.pol@gmail.com<br>
+Making-of and AI workflow document for the 3rd HKUST AI Film Festival, AI Film Main Competition</p>
+
+<figure><img src="still4.jpg"><figcaption>The bank shortly before closing (the sign reads "closes 15:30"). Every line, shape and shadow in this picture is drawn by code.</figcaption></figure>
+
+<h2>1. The film in one paragraph</h2>
+<p>Forty minutes before closing, a young Bangkok bank teller watches a retired schoolteacher withdraw 1.8 million baht for a "police officer" on the phone. Phrae cannot stop her; it is her money. But Phrae knows every sentence the caller will say next, because four years ago she read that same script in a scam compound across the river. To stall the withdrawal she has one tool left: tell a stranger the secret that will cost her the job. The story is fiction; the scam pattern follows cases reported in Thai news.</p>
+
+<h2>2. How AI was used, in short</h2>
+<p><b>No image model and no video model made any picture in this film.</b> An AI coding agent (Claude Code, by Anthropic) wrote the drawing code for every character, set, prop and shot as React components, and a code renderer (Remotion) turned that code into frames. The narration is a synthetic voice. The sound effects are synthesized by code. There is no music.</p>
+<p>We declare the AI share as about <b>90%</b>. The human share is direction: choosing the story, approving each script round, setting the look, and accepting or sending back each picture and each cut.</p>
+
+<table>
+<tr><th style="width:24%">Stage</th><th style="width:32%">Tool</th><th>What it did</th></tr>
+<tr><td>Story and script</td><td>Claude (Anthropic)</td><td>Drafted the script with the director and revised it over several rounds; fresh AI "cold readers" who had not seen earlier drafts read each round and reported where they lost interest.</td></tr>
+<tr><td>Fact check, storyboard, style sheet</td><td>Claude Code</td><td>Checked the scam details against news reports; wrote a row-by-row storyboard and a style sheet (palette, line weight, sound rules).</td></tr>
+<tr><td>Pictures and motion</td><td>Claude Code writing React + Remotion (TypeScript)</td><td>Wrote 7,043 lines of drawing and timing code in 42 files for this film alone, on top of a shared kit of hands, props and palette.</td></tr>
+<tr><td>Voice</td><td>Gemini text-to-speech, voice "Leda"</td><td>Read the Thai narration, recorded in 9 parts from a written voice direction.</td></tr>
+<tr><td>Timing</td><td>Whisper (speech recognition, run locally)</td><td>Found the time of each spoken word, so every cut and gesture lands on its line.</td></tr>
+<tr><td>Sound effects</td><td>Python + NumPy, written by Claude Code</td><td>Synthesized the room tone, wall clock, queue chime, pen, tray, zipper and river from noise and sine waves. No sample library.</td></tr>
+<tr><td>Render and assembly</td><td>Remotion, ffmpeg</td><td>Rendered each part to 1920×1080 and joined the parts.</td></tr>
+</table>
+
+<h2>3. Time spent</h2>
+<table>
+<tr><th style="width:24%">Date (2026)</th><th>Work</th></tr>
+<tr><td>1 December</td><td>Fact check and storyboard; the cold open and parts 1–8 drawn on draft timing; a director pass sent 15 weak pictures back to be redrawn; English lines written.</td></tr>
+<tr><td>2 December</td><td>Voice recorded; 7 of 9 parts rendered final; more picture fixes in parts 3 and 6.</td></tr>
+<tr><td>3 December</td><td>Last voice part; two blind review rounds; the opening was redrawn after test viewers said they would skip it; released.</td></tr>
+<tr><td>12 December</td><td>Festival cut: English subtitles burned in, English title and credit cards, trimmed to 9:59.</td></tr>
+</table>
+<p>In total about three working days from storyboard to release, in roughly 20 logged work sessions, plus half a day for the festival cut. The director's own time was review and decisions; the agent did the writing, drawing code, sound code and renders.</p>
+
+<h2>4. Workflow, step by step</h2>
+<ol>
+<li><b>Script first.</b> The film is a narrated story of about 190 short lines in 9 parts. Nothing was drawn until the script had passed its cold-reader rounds.</li>
+<li><b>Storyboard as a table.</b> Each row names the lines it covers, the picture, the one thing that moves, and any hold of near silence before a reveal.</li>
+<li><b>Voice before pictures.</b> Each part was recorded, then Whisper returned the time of every word. The storyboard rows were mapped onto those times to make a timeline.</li>
+<li><b>Each shot is a function.</b> The agent wrote one React component per storyboard row. A character is a single piece of code, so Phrae and the teacher keep exactly the same design from shot to shot. Motion (a glance, the pen on the slip, a hand under the glass) is written as keyframes against the timeline.</li>
+<li><b>Review by looking.</b> The agent rendered still frames, looked at them, and fixed what was wrong; the director then did a pass and sent weak pictures back.</li>
+<li><b>Sound from code.</b> Sound events are placed by timeline cue, never by typed seconds. The wall clock gets louder when Phrae is afraid; effects stay at least 18 dB under the voice.</li>
+<li><b>Blind gate.</b> Fresh reviewers with no context watched the result and scored it before release.</li>
+</ol>
+
+<div class="two">
+<figure><img src="still1.jpg"><figcaption>Cold open. The glass reflection, the ID card and the hand are separate code components layered in one shot.</figcaption></figure>
+<figure><img src="still3.jpg"><figcaption>The teacher listens to the caller through one earbud while Phrae watches. English chapter bands (top left) were added for the festival cut.</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="still2.jpg"><figcaption>The same character component with one parameter changed (the tear). Nothing is re-generated, so the face cannot drift.</figcaption></figure>
+<figure><img src="still6.jpg"><figcaption>The empty hall near the end. Sets are code too, so the light on the floor and the clock are parameters, not repainted pictures.</figcaption></figure>
+</div>
+<figure style="width:60%"><img src="still5.jpg"><figcaption>An insert: the phone in the counter tray with the call still running. The timer and waveform are animated by code; red is kept for the call alone in a blue and paper palette.</figcaption></figure>
+
+<h2>5. What the code looks like</h2>
+<p>A small excerpt from the film's source (part 1, local art). The comment block lists pictures the shared kit lacked, each tied to a storyboard row; below it are a timing helper and a slow camera push.</p>
+<pre>// story_nextline part 1 — local art the kit lacks (nothing here edits a kit file):
+//   BagTop    high angle onto the lap: a bag whose mouth opens, NO phone and NO red inside
+//             (row 1.8 comes before the first red at 1.9)
+//   BagInside the inside of the bag at CU: dark lining, the phone rises face up
+//             (red call bar pulses) — rows 1.9 / 1.10
+//   SideHead  the left side of the teacher's head (grey bob, ear, collar) with the earbud
+//             and the red wire as OPTIONS (1.11 bare, 1.12 bud + wire)
+import React from 'react';
+import { C, ln, thin, Hatch, RedPrint, mix, shade, cl } from './pal';
+import { HandPose } from './hands';
+import { Phone } from './props';
+
+export const LINING = mix(C.paperLo, C.walnut, 0.4);
+export const ease = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+/** slow push (scale 1 -> 1+amt over the picture) about (cx, cy) */
+export const Cam: React.FC&lt;{ p: number; amt?: number; cx?: number; cy?: number; ... }&gt; = ...</pre>
+<p>And the sound rule the agent wrote for itself before placing a single effect:</p>
+<pre>bank room tone (air-conditioning, a far printer, the queue chime), pen scratch, the tray's slide, zipper,
+heavy glass thud, a wall-clock tick that gets LOUDER when she is afraid, a thin band-passed voice for the caller ...
+The caller's voice is NEVER heard in ch.6 (the room goes quiet). No music, no stingers, no whooshes.
+Effects stay >= 18 dB under the voice (the mixer enforces it).</pre>
+
+<h2>6. Why this way</h2>
+<p>Image and video generators rarely return the same face twice, and a quiet story about two people at a counter depends on small, exact changes in the same face. Drawing in code gives a one-person studio full control over every frame: the film can be corrected line by line, the way a text is edited. The cost is a plain, flat look. We chose that look on purpose and kept the motion small so that the voice carries the story.</p>
+
+<div class="note"><b>Rights.</b> All pictures, code and sound effects were made for this film. No third-party footage, images, music or samples are used. No real person's face or voice is reproduced; the narrator is a stock synthetic voice. Characters and the bank are invented. The film has been public online since 3 December 2026 (Thai original) and 12 December 2026 (English-subtitled cut).</div>
+
+</body></html>
